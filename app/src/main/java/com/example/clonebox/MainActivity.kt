@@ -3,7 +3,6 @@ package com.example.clonebox
 import android.app.AlertDialog
 import android.content.Context
 import android.content.Intent
-import android.content.pm.PackageManager
 import android.content.res.ColorStateList
 import android.graphics.Color
 import android.graphics.drawable.Drawable
@@ -50,7 +49,7 @@ class MainActivity : AppCompatActivity() {
         )
 
         setupNavigation()
-        setupTheme()
+        setupLanguageAndTheme()
         setupPrivacy()
         loadClonedInstances()
         loadInstalledAppsAsync()
@@ -70,7 +69,7 @@ class MainActivity : AppCompatActivity() {
                 currentTab = idx
                 pages[idx].alpha = 0f
                 pages[idx].visibility = View.VISIBLE
-                pages[idx].animate().alpha(1f).setDuration(240).start()
+                pages[idx].animate().alpha(1f).setDuration(220).start()
                 if (idx == 0) fab.show() else fab.hide()
             }
             true
@@ -84,86 +83,94 @@ class MainActivity : AppCompatActivity() {
             clonedList.forEach { it.isIdlePaused = true }
             CloneBoxStorage.saveInstances(this, clonedList)
             renderClonedGrid()
-            Toast.makeText(this, "تم تجميد جميع النسخ المعزولة بنجاح", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, Lang.get(this, "frozen_toast"), Toast.LENGTH_SHORT).show()
         }
     }
 
-    private fun setupTheme() {
+    private fun setupLanguageAndTheme() {
         colors = CloneBoxTheme.get(this)
-        findViewById<View>(R.id.rootCoordinator).setBackgroundColor(colors.bg)
-        findViewById<TextView>(R.id.tvHeaderTitle).setTextColor(colors.textPrimary)
-        findViewById<TextView>(R.id.tvHeaderSub).setTextColor(colors.textSecondary)
+        val isAr = Lang.isAr(this)
+        findViewById<View>(R.id.rootCoordinator).apply {
+            setBackgroundColor(colors.bg)
+            layoutDirection = if (isAr) View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR
+        }
 
-        bottomNav.setBackgroundColor(colors.bgSecondary)
-        val navStates = ColorStateList(
-            arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf()),
-            intArrayOf(colors.primaryAccent, colors.textSecondary)
-        )
-        bottomNav.itemIconTintList = navStates
-        bottomNav.itemTextColor = navStates
-        bottomNav.itemActiveIndicatorColor = ColorStateList.valueOf(colors.primaryContainer)
+        findViewById<TextView>(R.id.tvHeaderTitle).apply { text = Lang.get(this@MainActivity, "title"); setTextColor(colors.textPrimary) }
+        findViewById<TextView>(R.id.tvHeaderSub).apply { text = Lang.get(this@MainActivity, "sub"); setTextColor(colors.textSecondary) }
+        findViewById<TextView>(R.id.btnLangToggle).apply {
+            text = if (isAr) "EN" else "عربي"
+            setTextColor(colors.primaryBright)
+            background = CloneBoxTheme.makeCardBg(colors.primaryContainer, Color.TRANSPARENT, 100f, this@MainActivity)
+            setOnClickListener {
+                Lang.toggle(this@MainActivity)
+                setupLanguageAndTheme()
+                renderClonedGrid()
+                renderInstalledList()
+            }
+        }
 
-        fab.backgroundTintList = ColorStateList.valueOf(colors.primaryAccent)
-        fab.setTextColor(colors.onAccent)
-        fab.iconTint = ColorStateList.valueOf(colors.onAccent)
-
-        findViewById<View>(R.id.cardStatus).background = CloneBoxTheme.makeCardBg(colors.cardSurface, colors.outline, 24f, this)
-        findViewById<TextView>(R.id.tvStatusTitle).setTextColor(colors.textPrimary)
-        findViewById<TextView>(R.id.tvStatusSub).setTextColor(colors.textSecondary)
+        findViewById<View>(R.id.cardStatus).background = CloneBoxTheme.makeCardBg(colors.cardSurface, colors.outline, 20f, this)
+        findViewById<TextView>(R.id.tvStatusTitle).apply { text = Lang.get(this@MainActivity, "status_ready"); setTextColor(colors.textPrimary) }
+        findViewById<TextView>(R.id.tvStatusSub).apply { text = Lang.get(this@MainActivity, "status_active"); setTextColor(colors.textSecondary) }
         findViewById<TextView>(R.id.btnQuickFreeze).apply {
-            setTextColor(colors.primaryAccent)
+            text = Lang.get(this@MainActivity, "freeze_all")
+            setTextColor(colors.primaryBright)
             background = CloneBoxTheme.makeCardBg(colors.primaryContainer, Color.TRANSPARENT, 100f, this@MainActivity)
         }
 
-        listOf(R.id.metricCard1, R.id.metricCard2, R.id.metricCard3).forEach {
-            findViewById<View>(it).background = CloneBoxTheme.makeCardBg(colors.cardSurface, colors.outline, 18f, this)
-        }
-        findViewById<TextView>(R.id.tvMetricAppsCount).setTextColor(colors.primaryAccent)
-        findViewById<TextView>(R.id.tvMetricProtected).setTextColor(colors.secondaryAccent)
-        findViewById<TextView>(R.id.tvMetricStatus).setTextColor(colors.success)
-        listOf(R.id.tvMetricAppsLbl, R.id.tvMetricProtectedLbl, R.id.tvMetricStatusLbl, R.id.tvAppsSectionTitle).forEach {
-            findViewById<TextView>(it).setTextColor(colors.textSecondary)
-        }
-        findViewById<TextView>(R.id.btnQuickAddApp).setTextColor(colors.primaryAccent)
+        findViewById<TextView>(R.id.tvAppsSectionTitle).apply { text = Lang.get(this@MainActivity, "my_apps"); setTextColor(colors.textSecondary) }
+        findViewById<TextView>(R.id.btnQuickAddApp).apply { text = Lang.get(this@MainActivity, "add_app"); setTextColor(colors.primaryBright) }
+        findViewById<TextView>(R.id.tvEmptyTitle).apply { text = Lang.get(this@MainActivity, "empty_title"); setTextColor(colors.textPrimary) }
+        findViewById<TextView>(R.id.tvEmptySub).apply { text = Lang.get(this@MainActivity, "empty_sub"); setTextColor(colors.textSecondary) }
+        findViewById<MaterialButton>(R.id.btnEmptyAdd).apply { text = Lang.get(this@MainActivity, "add_app"); setBackgroundColor(colors.primaryAccent); setTextColor(colors.onAccent) }
 
         findViewById<View>(R.id.searchContainer).background = CloneBoxTheme.makeCardBg(colors.surface, colors.outline, 16f, this)
         findViewById<EditText>(R.id.etSearchInstalled).apply {
+            hint = Lang.get(this@MainActivity, "search_hint")
             setTextColor(colors.textPrimary)
             setHintTextColor(colors.textMuted)
         }
 
-        findViewById<View>(R.id.cardPrivacyMaster).background = CloneBoxTheme.makeCardBg(colors.cardSurface, colors.outline, 22f, this)
-        findViewById<View>(R.id.cardPrivacyOptions).background = CloneBoxTheme.makeCardBg(colors.cardSurface, colors.outline, 22f, this)
-        findViewById<TextView>(R.id.tvPrivacyCardTitle).setTextColor(colors.textPrimary)
-        findViewById<TextView>(R.id.tvPrivacyCardSub).setTextColor(colors.textSecondary)
-        findViewById<TextView>(R.id.tvLockOnExitLbl).setTextColor(colors.textPrimary)
-        findViewById<TextView>(R.id.tvDisguiseLbl).setTextColor(colors.textPrimary)
-        findViewById<MaterialButton>(R.id.btnSetPin).apply {
-            setBackgroundColor(colors.primaryAccent)
-            setTextColor(colors.onAccent)
-        }
+        findViewById<View>(R.id.cardPrivacyMaster).background = CloneBoxTheme.makeCardBg(colors.cardSurface, colors.outline, 20f, this)
+        findViewById<TextView>(R.id.tvPrivacyCardTitle).apply { text = Lang.get(this@MainActivity, "security"); setTextColor(colors.textPrimary) }
+        findViewById<MaterialButton>(R.id.btnSetPin).apply { text = Lang.get(this@MainActivity, "set_pin"); setBackgroundColor(colors.primaryAccent); setTextColor(colors.onAccent) }
 
         findViewById<View>(R.id.cardSetAppear).background = CloneBoxTheme.makeCardBg(colors.cardSurface, colors.outline, 20f, this)
-        findViewById<View>(R.id.cardSetAbout).background = CloneBoxTheme.makeCardBg(colors.cardSurface, colors.outline, 20f, this)
-        findViewById<TextView>(R.id.tvSetAppearHdr).setTextColor(colors.textSecondary)
-        findViewById<TextView>(R.id.tvSetAboutHdr).setTextColor(colors.textSecondary)
-        findViewById<TextView>(R.id.tvAmoledLbl).setTextColor(colors.textPrimary)
-        findViewById<TextView>(R.id.tvAppNameVer).setTextColor(colors.textPrimary)
-        findViewById<TextView>(R.id.tvAppAboutDesc).setTextColor(colors.textSecondary)
+        findViewById<TextView>(R.id.tvSetAppearHdr).apply { text = Lang.get(this@MainActivity, "theme"); setTextColor(colors.textSecondary) }
+        findViewById<TextView>(R.id.tvAmoledLbl).apply { text = Lang.get(this@MainActivity, "amoled"); setTextColor(colors.textPrimary) }
+
+        bottomNav.apply {
+            setBackgroundColor(colors.bgSecondary)
+            val navStates = ColorStateList(arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf()), intArrayOf(colors.primaryAccent, colors.textSecondary))
+            itemIconTintList = navStates
+            itemTextColor = navStates
+            itemActiveIndicatorColor = ColorStateList.valueOf(colors.primaryContainer)
+            menu.findItem(R.id.nav_space).title = if (isAr) "المساحة" else "Space"
+            menu.findItem(R.id.nav_add).title = if (isAr) "إضافة" else "Add"
+            menu.findItem(R.id.nav_privacy).title = if (isAr) "الخصوصية" else "Privacy"
+            menu.findItem(R.id.nav_settings).title = if (isAr) "الإعدادات" else "Settings"
+        }
+
+        fab.apply {
+            text = Lang.get(this@MainActivity, "add_app")
+            backgroundTintList = ColorStateList.valueOf(colors.primaryAccent)
+            setTextColor(colors.onAccent)
+            iconTint = ColorStateList.valueOf(colors.onAccent)
+        }
 
         val prefs = getSharedPreferences("CloneBoxPrefs", Context.MODE_PRIVATE)
         findViewById<MaterialSwitch>(R.id.switchAmoled).apply {
             isChecked = prefs.getBoolean("amoled_black", false)
             setOnCheckedChangeListener { _, on ->
                 prefs.edit().putBoolean("amoled_black", on).apply()
-                setupTheme()
+                setupLanguageAndTheme()
                 renderClonedGrid()
             }
         }
         findViewById<ChipGroup>(R.id.chipsTheme).setOnCheckedStateChangeListener { _, ids ->
             val isLight = ids.firstOrNull() == R.id.chipLight
             prefs.edit().putString("theme_mode", if (isLight) "light" else "dark").apply()
-            setupTheme()
+            setupLanguageAndTheme()
             renderClonedGrid()
         }
     }
@@ -174,46 +181,37 @@ class MainActivity : AppCompatActivity() {
             val hasPin = prefs.getString("master_pin", "")?.isNotEmpty() == true
             if (hasPin) promptPinDialog(false)
             else {
-                Toast.makeText(this, "عين رمز PIN أولاً من تبويب الخصوصية", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, Lang.get(this, "set_pin"), Toast.LENGTH_SHORT).show()
                 bottomNav.selectedItemId = R.id.nav_privacy
             }
         }
         findViewById<MaterialButton>(R.id.btnSetPin).setOnClickListener { promptPinDialog(true) }
-        findViewById<MaterialSwitch>(R.id.switchLockOnExit).apply {
-            isChecked = prefs.getBoolean("lock_on_exit", true)
-            setOnCheckedChangeListener { _, on -> prefs.edit().putBoolean("lock_on_exit", on).apply() }
-        }
-        findViewById<MaterialSwitch>(R.id.switchDisguise).apply {
-            isChecked = prefs.getBoolean("app_disguise", false)
-            setOnCheckedChangeListener { _, on -> prefs.edit().putBoolean("app_disguise", on).apply() }
-        }
     }
 
     private fun promptPinDialog(isSettingNew: Boolean) {
         val prefs = getSharedPreferences("CloneBoxPrefs", Context.MODE_PRIVATE)
         val et = EditText(this).apply {
-            hint = if (isSettingNew) "أدخل 4 أرقام" else "أدخل رمز PIN الحالي"
+            hint = if (isSettingNew) "PIN (4 Digits)" else "Enter PIN"
             inputType = android.text.InputType.TYPE_CLASS_NUMBER or android.text.InputType.TYPE_NUMBER_VARIATION_PASSWORD
             gravity = Gravity.CENTER
             textSize = 20f
         }
         AlertDialog.Builder(this)
-            .setTitle(if (isSettingNew) "تعيين رمز PIN" else "تأكيد الرمز")
+            .setTitle(if (isSettingNew) "PIN" else "Unlock PIN")
             .setView(et)
-            .setPositiveButton("تأكيد") { _, _ ->
+            .setPositiveButton("OK") { _, _ ->
                 val entered = et.text.toString().trim()
                 if (isSettingNew) {
                     if (entered.length >= 4) {
                         prefs.edit().putString("master_pin", entered).apply()
-                        Toast.makeText(this, "تم تعيين رمز PIN بنجاح ✓", Toast.LENGTH_SHORT).show()
-                    } else Toast.makeText(this, "يجب أن يكون 4 أرقام على الأقل", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(this, "PIN Saved ✓", Toast.LENGTH_SHORT).show()
+                    }
                 } else {
-                    val saved = prefs.getString("master_pin", "")
-                    if (entered == saved) Toast.makeText(this, "تم التحقق بنجاح ✓", Toast.LENGTH_SHORT).show()
-                    else Toast.makeText(this, "رمز خاطئ!", Toast.LENGTH_SHORT).show()
+                    if (entered == prefs.getString("master_pin", "")) Toast.makeText(this, "Unlocked ✓", Toast.LENGTH_SHORT).show()
+                    else Toast.makeText(this, "Wrong PIN!", Toast.LENGTH_SHORT).show()
                 }
             }
-            .setNegativeButton("إلغاء", null)
+            .setNegativeButton("Cancel", null)
             .show()
     }
 
@@ -236,19 +234,16 @@ class MainActivity : AppCompatActivity() {
             grid.visibility = View.VISIBLE
             clonedList.forEach { instance -> grid.addView(buildClonedAppTile(instance)) }
         }
-
-        findViewById<TextView>(R.id.tvMetricAppsCount).text = "${clonedList.size}"
-        findViewById<TextView>(R.id.tvMetricProtected).text = "${clonedList.count { it.isLocked }}"
     }
 
     private fun buildClonedAppTile(instance: ClonedInstance): View {
         val v = LayoutInflater.from(this).inflate(R.layout.item_cloned_app_tile, null, false)
         val d = resources.displayMetrics.density
-        val size = (resources.displayMetrics.widthPixels - (64 * d)) / 3
+        val size = (resources.displayMetrics.widthPixels - (58 * d)) / 3
         v.layoutParams = ViewGroup.MarginLayoutParams(size.toInt(), ViewGroup.LayoutParams.WRAP_CONTENT).apply {
-            setMargins((4 * d).toInt(), (4 * d).toInt(), (4 * d).toInt(), (10 * d).toInt())
+            setMargins((3 * d).toInt(), (4 * d).toInt(), (3 * d).toInt(), (10 * d).toInt())
         }
-        v.background = CloneBoxTheme.makeCardBg(colors.cardSurface, colors.outline, 20f, this)
+        v.background = CloneBoxTheme.makeCardBg(colors.cardSurface, colors.outline, 18f, this)
 
         val ivIcon = v.findViewById<ImageView>(R.id.ivTileAppIcon)
         try {
@@ -265,21 +260,16 @@ class MainActivity : AppCompatActivity() {
             text = instance.instanceLabel
             setTextColor(colors.primaryBright)
         }
-        v.findViewById<ImageView>(R.id.ivTileLockBadge).apply {
-            visibility = if (instance.isLocked) View.VISIBLE else View.GONE
-            setColorFilter(colors.primaryAccent)
-        }
 
+        // فتح التطبيق بحاوية معزولة تماماً بحساب مستقل
         v.setOnClickListener {
-            val intent = packageManager.getLaunchIntentForPackage(instance.packageName)
-            if (intent != null) {
-                instance.lastOpenedAt = System.currentTimeMillis()
-                instance.isIdlePaused = false
-                CloneBoxStorage.saveInstances(this, clonedList)
-                startActivity(intent)
-            } else {
-                Toast.makeText(this, "تعذر تشغيل الحاوية لهذا التطبيق", Toast.LENGTH_SHORT).show()
+            val intent = Intent(this, CloneEngineActivity::class.java).apply {
+                putExtra("instance_id", instance.id)
+                putExtra("pkg_name", instance.packageName)
+                putExtra("app_name", instance.appName)
+                putExtra("instance_label", instance.instanceLabel)
             }
+            startActivity(intent)
         }
 
         v.setOnLongClickListener {
@@ -290,23 +280,25 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun showInstanceActionsDialog(item: ClonedInstance) {
-        val options = arrayOf("فتح التطبيق", "تغيير اسم النسخة", if (item.isLocked) "إلغاء قفل النسخة" else "قفل النسخة برمز", "حذف هذه النسخة")
+        val options = arrayOf(Lang.get(this, "open"), Lang.get(this, "rename"), Lang.get(this, "delete"))
         AlertDialog.Builder(this)
             .setTitle("${item.appName} (${item.instanceLabel})")
             .setItems(options) { _, which ->
                 when (which) {
-                    0 -> packageManager.getLaunchIntentForPackage(item.packageName)?.let { startActivity(it) }
+                    0 -> {
+                        startActivity(Intent(this, CloneEngineActivity::class.java).apply {
+                            putExtra("instance_id", item.id)
+                            putExtra("pkg_name", item.packageName)
+                            putExtra("app_name", item.appName)
+                            putExtra("instance_label", item.instanceLabel)
+                        })
+                    }
                     1 -> promptRenameDialog(item)
                     2 -> {
-                        item.isLocked = !item.isLocked
-                        CloneBoxStorage.saveInstances(this, clonedList)
-                        renderClonedGrid()
-                    }
-                    3 -> {
                         clonedList.remove(item)
                         CloneBoxStorage.saveInstances(this, clonedList)
                         renderClonedGrid()
-                        Toast.makeText(this, "تم حذف النسخة", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(this, "Deleted", Toast.LENGTH_SHORT).show()
                     }
                 }
             }
@@ -316,9 +308,9 @@ class MainActivity : AppCompatActivity() {
     private fun promptRenameDialog(item: ClonedInstance) {
         val et = EditText(this).apply { setText(item.instanceLabel); setSelectAllOnFocus(true) }
         AlertDialog.Builder(this)
-            .setTitle("تسمية النسخة")
+            .setTitle(Lang.get(this, "rename"))
             .setView(et)
-            .setPositiveButton("حفظ") { _, _ ->
+            .setPositiveButton("OK") { _, _ ->
                 val newLabel = et.text.toString().trim()
                 if (newLabel.isNotEmpty()) {
                     item.instanceLabel = newLabel
@@ -326,7 +318,7 @@ class MainActivity : AppCompatActivity() {
                     renderClonedGrid()
                 }
             }
-            .setNegativeButton("إلغاء", null)
+            .setNegativeButton("Cancel", null)
             .show()
     }
 
@@ -384,21 +376,23 @@ class MainActivity : AppCompatActivity() {
             row.findViewById<TextView>(R.id.tvRowAppPkg).apply { text = appItem.packageName; setTextColor(colors.textSecondary) }
 
             val btnClone = row.findViewById<TextView>(R.id.btnRowClone).apply {
-                setTextColor(colors.primaryAccent)
+                text = Lang.get(this@MainActivity, "clone_btn")
+                setTextColor(colors.primaryBright)
                 background = CloneBoxTheme.makeCardBg(colors.primaryContainer, Color.TRANSPARENT, 12f, this@MainActivity)
             }
 
             btnClone.setOnClickListener {
                 val nextNum = clonedList.count { it.packageName == appItem.packageName } + 1
+                val labelPrefix = if (Lang.isAr(this)) "حساب" else "Account"
                 val newInstance = ClonedInstance(
                     packageName = appItem.packageName,
                     appName = appItem.name,
-                    instanceLabel = "نسخة ${String.format("%02d", nextNum)}"
+                    instanceLabel = "$labelPrefix ${String.format("%02d", nextNum)}"
                 )
                 clonedList.add(newInstance)
                 CloneBoxStorage.saveInstances(this, clonedList)
                 renderClonedGrid()
-                Toast.makeText(this, "تم إنشاء ${newInstance.instanceLabel} لـ ${appItem.name} في المساحة الخاصة ✓", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, Lang.get(this, "clone_success"), Toast.LENGTH_SHORT).show()
                 bottomNav.selectedItemId = R.id.nav_space
             }
 
