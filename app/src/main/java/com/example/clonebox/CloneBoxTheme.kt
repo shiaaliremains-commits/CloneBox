@@ -21,6 +21,7 @@ data class BoxColors(
     val textSecondary: Int,
     val textMuted: Int,
     val outline: Int,
+    val onAccent: Int,
     val isDark: Boolean
 )
 
@@ -48,6 +49,7 @@ object CloneBoxTheme {
                 textSecondary = Color.parseColor("#50586E"),
                 textMuted = Color.parseColor("#8790A5"),
                 outline = Color.parseColor("#D5D9E6"),
+                onAccent = Color.WHITE,
                 isDark = false
             )
         } else {
@@ -68,6 +70,7 @@ object CloneBoxTheme {
                 textSecondary = Color.parseColor("#B1B7CA"),
                 textMuted = Color.parseColor("#7F879E"),
                 outline = Color.parseColor("#30374B"),
+                onAccent = Color.parseColor("#071024"),
                 isDark = true
             )
         }
