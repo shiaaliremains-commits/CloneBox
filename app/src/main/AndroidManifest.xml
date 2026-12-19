@@ -1,18 +1,24 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" />
+
     <queries>
         <intent>
             <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.LAUNCHER" />
         </intent>
     </queries>
+
     <application
         android:allowBackup="true"
         android:icon="@drawable/ic_clonebox_logo"
         android:roundIcon="@drawable/ic_clonebox_logo"
-        android:label="CloneBox"
-        android:theme="@style/Theme.CloneBox">
+        android:label="InfiniteClone"
+        android:theme="@style/Theme.CloneBox"
+        android:requestLegacyExternalStorage="true">
+
         <activity
             android:name=".MainActivity"
             android:exported="true"
@@ -22,10 +28,13 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- عملية الحاوية المعزولة لتشغيل التطبيقات المستقلة -->
         <activity
-            android:name=".CloneEngineActivity"
+            android:name=".VirtualAppContainerActivity"
+            android:process=":clone_process"
             android:exported="false"
-            android:configChanges="orientation|screenSize|keyboardHidden"
-            android:windowSoftInputMode="adjustResize" />
+            android:configChanges="orientation|screenSize|keyboardHidden|screenLayout|smallestScreenSize"
+            android:hardwareAccelerated="true" />
     </application>
 </manifest>
