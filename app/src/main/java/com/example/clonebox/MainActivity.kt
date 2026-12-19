@@ -176,7 +176,7 @@ class MainActivity : AppCompatActivity() {
         try {
             ivIcon.setImageDrawable(packageManager.getApplicationIcon(instance.packageName))
         } catch (_: Exception) {
-            ivIcon.setImageResource(R.drawable.ic_clonebox_logo)
+            ivIcon.setImageResource(R.drawable.ic_infinite_logo)
         }
 
         v.findViewById<TextView>(R.id.tvTileAppName).text = instance.appName

@@ -13,8 +13,8 @@
 
     <application
         android:allowBackup="true"
-        android:icon="@drawable/ic_clonebox_logo"
-        android:roundIcon="@drawable/ic_clonebox_logo"
+        android:icon="@drawable/ic_infinite_logo"
+        android:roundIcon="@drawable/ic_infinite_logo"
         android:label="InfiniteClone"
         android:theme="@style/Theme.CloneBox">
 
