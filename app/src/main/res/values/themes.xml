@@ -1,0 +1,10 @@
+<resources>
+    <style name="Theme.CloneBox" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">#8B7CFF</item>
+        <item name="colorOnPrimary">#FFFFFF</item>
+        <item name="colorPrimaryContainer">#302A62</item>
+        <item name="colorOnPrimaryContainer">#EAE7FF</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+    </style>
+</resources>
