@@ -2,9 +2,6 @@ package com.example.clonebox
 
 import android.content.Context
 import android.content.Intent
-import android.content.pm.ApplicationInfo
-import android.content.pm.PackageManager
-import android.os.Bundle
 import android.widget.Toast
 import java.io.File
 
@@ -19,11 +16,8 @@ object VirtualCoreManager {
     fun launchClonedApp(context: Context, instance: ClonedInstance) {
         val pm = context.packageManager
         try {
-            val appInfo = pm.getApplicationInfo(instance.packageName, PackageManager.GET_META_DATA)
             val launchIntent = pm.getLaunchIntentForPackage(instance.packageName)
-
             if (launchIntent != null) {
-                // إطلاق التطبيق داخل حاوية العملية المعزولة بمسار بيانات خاص
                 val containerIntent = Intent(context, VirtualAppContainerActivity::class.java).apply {
                     putExtra("EXTRA_TARGET_PKG", instance.packageName)
                     putExtra("EXTRA_INSTANCE_ID", instance.id)
@@ -36,7 +30,7 @@ object VirtualCoreManager {
                 Toast.makeText(context, "هذا التطبيق غير قابل للتشغيل بشكل مستقل", Toast.LENGTH_SHORT).show()
             }
         } catch (e: Exception) {
-            Toast.makeText(context, "خطأ في التوافق: ${e.localizedMessage}", Toast.LENGTH_LONG).show()
+            Toast.makeText(context, "تعذر تشغيل النسخة: ${e.localizedMessage}", Toast.LENGTH_LONG).show()
         }
     }
 }

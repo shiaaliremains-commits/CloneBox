@@ -1,1 +1,42 @@
-404: Not Found
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#0B0D14"
+        android:pathData="M24,12 H84 A16,16 0 0,1 100,28 V88 A16,16 0 0,1 84,104 H24 A16,16 0 0,1 8,88 V28 A16,16 0 0,1 24,12 Z" />
+    <!-- قبعة التمويه والنظارة (Incognito) -->
+    <path
+        android:fillColor="#8B7CFF"
+        android:pathData="M32,24 C34,16 44,14 54,14 C64,14 74,16 76,24 H86 C87,24 88,25 88,26 C88,27 87,28 85,28 L79,28 C77,32 68,34 54,34 C40,34 31,32 29,28 L23,28 C21,28 20,27 20,26 C20,25 21,24 22,24 Z" />
+    <path
+        android:fillColor="#64D8E8"
+        android:pathData="M34,36 H46 V42 H34 Z M62,36 H74 V42 H62 Z M46,38 H62 V40 H46 Z" />
+    <!-- شاشات أجهزة الأندرويد المكررة -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#5546C4"
+        android:strokeWidth="3.5"
+        android:strokeLineCap="round"
+        android:pathData="M48,42 H82 A8,8 0 0,1 90,50 V88 A8,8 0 0,1 82,96 H48 A8,8 0 0,1 40,88 V50 A8,8 0 0,1 48,42 Z" />
+    <path
+        android:fillColor="#151925"
+        android:strokeColor="#8B7CFF"
+        android:strokeWidth="3.5"
+        android:strokeLineCap="round"
+        android:pathData="M28,48 H62 A8,8 0 0,1 70,56 V94 A8,8 0 0,1 62,102 H28 A8,8 0 0,1 20,94 V56 A8,8 0 0,1 28,48 Z" />
+    <!-- رأس أندرويد المشع -->
+    <path
+        android:fillColor="#8B7CFF"
+        android:pathData="M38,72 A7,7 0 0,1 52,72 Z" />
+    <!-- درع الحماية والقفل -->
+    <path
+        android:fillColor="#1A153A"
+        android:strokeColor="#64D8E8"
+        android:strokeWidth="2.5"
+        android:pathData="M66,66 L86,72 V86 C86,96 76,102 66,105 C56,102 46,96 46,86 V72 Z" />
+    <path
+        android:fillColor="#64D8E8"
+        android:pathData="M63,82 H69 V90 H63 Z M64,82 V78 A2,2 0 0,1 68,78 V82" />
+</vector>

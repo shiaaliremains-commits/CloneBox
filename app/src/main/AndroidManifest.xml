@@ -16,8 +16,7 @@
         android:icon="@drawable/ic_clonebox_logo"
         android:roundIcon="@drawable/ic_clonebox_logo"
         android:label="InfiniteClone"
-        android:theme="@style/Theme.CloneBox"
-        android:requestLegacyExternalStorage="true">
+        android:theme="@style/Theme.CloneBox">
 
         <activity
             android:name=".MainActivity"
@@ -29,7 +28,6 @@
             </intent-filter>
         </activity>
 
-        <!-- عملية الحاوية المعزولة لتشغيل التطبيقات المستقلة -->
         <activity
             android:name=".VirtualAppContainerActivity"
             android:process=":clone_process"
